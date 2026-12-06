@@ -19,7 +19,7 @@
   slug: mtkclient-windows-installer
   description: Fully automated installer / updater for MTKClient on Windows.
   language: Python
-  stars: 152
+  stars: 154
   category: Android Tools
   featured: true
   github: https://github.com/codefl0w/mtkclient-windows-installer
