@@ -7,4 +7,5 @@ language: Python
 category: Automation
 stars: 0
 github: "https://github.com/codefl0w/DiScraper"
+has_releases: false
 ---

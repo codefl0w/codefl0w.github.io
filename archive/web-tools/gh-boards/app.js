@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
         username: '',
         theme: 'dark',
         selectMethod: 'top_stars',
-        limit: 20,
         manualRepos: '',
         artifacts: [createDefaultArtifact('board')]
     };
@@ -14,9 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
         username: document.getElementById('username'),
         themeRadios: document.getElementsByName('theme'),
         selectMethodRadios: document.getElementsByName('select_method'),
-        limit: document.getElementById('limit'),
         manualRepos: document.getElementById('manual-repos'),
-        limitGroup: document.getElementById('limit-group'),
         manualReposGroup: document.getElementById('manual-repos-group'),
         artifactsList: document.getElementById('artifacts-list'),
         addArtifactBtn: document.getElementById('add-artifact-btn'),
@@ -24,7 +21,6 @@ document.addEventListener('DOMContentLoaded', () => {
         svgPreview: document.getElementById('svg-visual-preview'),
         copyBtn: document.getElementById('copy-json-btn'),
         downloadBtn: document.getElementById('download-btn'),
-        filepathHint: document.getElementById('filepath-hint'),
         directLinkInput: document.getElementById('direct-link-input'),
         copyLinkBtn: document.getElementById('copy-link-btn'),
         addRotationBtn: document.getElementById('add-rotation-btn'),
@@ -145,13 +141,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        if (ui.limit) {
-            ui.limit.addEventListener('input', (e) => {
-                state.limit = parseInt(e.target.value) || 20;
-                updatePreview();
-            });
-        }
-
         if (ui.manualRepos) {
             ui.manualRepos.addEventListener('input', (e) => {
                 state.manualRepos = e.target.value;
@@ -173,11 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (ui.copyLinkBtn) {
             ui.copyLinkBtn.addEventListener('click', () => {
                 const text = ui.directLinkInput.value;
-                navigator.clipboard.writeText(text).then(() => {
-                    const originalText = ui.copyLinkBtn.textContent;
-                    ui.copyLinkBtn.textContent = 'Copied!';
-                    setTimeout(() => ui.copyLinkBtn.textContent = 'Copy', 2000);
-                });
+                copyTextWithFeedback(text, ui.copyLinkBtn, 'Copied!');
             });
         }
 
@@ -242,12 +227,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function toggleRepoInputs() {
         if (state.selectMethod === 'manual') {
-            if (ui.limitGroup) ui.limitGroup.classList.add('hidden');
             if (ui.manualReposGroup) ui.manualReposGroup.classList.remove('hidden');
         } else {
-            if (ui.limitGroup) ui.limitGroup.classList.remove('hidden');
             if (ui.manualReposGroup) ui.manualReposGroup.classList.add('hidden');
         }
+    }
+
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     // --- Rendering UI ---
@@ -266,28 +258,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Helper: color + text style row
             const colorRow = (art, index) => {
+                const colorVal = escapeHtml(art.options.color || '#2ea44f');
+                const labelColorVal = escapeHtml(art.options.label_color || '#555555');
                 const textStyleOptions = ['normal', 'bold', 'italic'].map(s =>
                     `<option value="${s}" ${art.options.text_style === s ? 'selected' : ''}>${s.charAt(0).toUpperCase() + s.slice(1)}</option>`
                 ).join('');
                 return `
-                    <div class="grid-layout" style="grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                    <div class="ghb-row-grid-3">
                         <div class="form-group">
                             <label>Badge Color</label>
-                            <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                <input type="color" class="art-color" value="${art.options.color || '#2ea44f'}" data-idx="${index}" style="width: 40px; height: 34px; border: none; cursor: pointer; background: none;">
-                                <input type="text" class="art-color-text" value="${art.options.color || '#2ea44f'}" data-idx="${index}" style="flex:1; font-family: var(--font-mono); font-size: 0.85rem;">
+                            <div class="color-picker-row">
+                                <input type="color" class="art-color" value="${colorVal}" data-idx="${index}">
+                                <input type="text" class="art-color-text" value="${colorVal}" data-idx="${index}" style="font-family: var(--font-mono); font-size: 0.88rem;">
                             </div>
                         </div>
                         <div class="form-group">
                             <label>Label Color</label>
-                            <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                <input type="color" class="art-label-color" value="${art.options.label_color || '#555555'}" data-idx="${index}" style="width: 40px; height: 34px; border: none; cursor: pointer; background: none;">
-                                <input type="text" class="art-label-color-text" value="${art.options.label_color || '#555555'}" data-idx="${index}" style="flex:1; font-family: var(--font-mono); font-size: 0.85rem;">
+                            <div class="color-picker-row">
+                                <input type="color" class="art-label-color" value="${labelColorVal}" data-idx="${index}">
+                                <input type="text" class="art-label-color-text" value="${labelColorVal}" data-idx="${index}" style="font-family: var(--font-mono); font-size: 0.88rem;">
                             </div>
                         </div>
                         <div class="form-group">
                             <label>Text Style</label>
-                            <select class="art-text-style" data-idx="${index}" style="width:100%; padding:0.75rem; border-radius:8px; background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); color:var(--text-main);">
+                            <select class="art-text-style" data-idx="${index}">
                                 ${textStyleOptions}
                             </select>
                         </div>
@@ -296,12 +290,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (art.type === 'board') {
                 optionsHTML = `
-                    <div class="grid-layout" style="grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="ghb-row-grid-2">
                         <div class="form-group">
                             <label>Max Repos</label>
-                            <input type="number" class="art-max" value="${art.options.max_repos}" data-idx="${index}">
+                            <input type="number" class="art-max" value="${escapeHtml(art.options.max_repos)}" data-idx="${index}">
                         </div>
-                        <div class="form-group" style="display: flex; align-items: center; padding-top: 1.5rem;">
+                        <div class="form-group ghb-checkbox-group">
                             <input type="checkbox" id="art-stars-${index}" class="art-stars" ${art.options.show_stars ? 'checked' : ''} data-idx="${index}" style="width: auto; margin-right: 0.5rem;">
                             <label for="art-stars-${index}" style="margin-bottom: 0;">Show Stars</label>
                         </div>
@@ -313,32 +307,32 @@ document.addEventListener('DOMContentLoaded', () => {
             } else if (art.type === 'badge_workflow') {
                 // Repo + optional workflow file + optional custom label
                 optionsHTML = `
-                    <div class="grid-layout" style="grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
+                    <div class="ghb-row-grid-3">
                         <div class="form-group">
                             <label>Repository Name</label>
-                            <input type="text" class="art-repo" value="${art.options.repo || ''}" data-idx="${index}" placeholder="e.g. my-project">
+                            <input type="text" class="art-repo" value="${escapeHtml(art.options.repo || '')}" data-idx="${index}" placeholder="e.g. my-project">
                         </div>
                         <div class="form-group">
                             <label>Workflow File <small style="color:var(--text-muted)">(optional)</small></label>
-                            <input type="text" class="art-workflow" value="${art.options.workflow || ''}" data-idx="${index}" placeholder="e.g. ci.yml">
+                            <input type="text" class="art-workflow" value="${escapeHtml(art.options.workflow || '')}" data-idx="${index}" placeholder="e.g. ci.yml">
                         </div>
                         <div class="form-group">
                             <label>Custom Label <small style="color:var(--text-muted)">(optional)</small></label>
-                            <input type="text" class="art-label" value="${art.options.label || ''}" data-idx="${index}" placeholder="e.g. Windows Build">
+                            <input type="text" class="art-label" value="${escapeHtml(art.options.label || '')}" data-idx="${index}" placeholder="e.g. Windows Build">
                         </div>
                     </div>
                 ` + colorRow(art, index);
             } else if (art.type === 'badge_custom') {
                 // Custom badge — left text + right text, no repo
                 optionsHTML = `
-                    <div class="grid-layout" style="grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="ghb-row-grid-2">
                         <div class="form-group">
                             <label>Left Text (Label)</label>
-                            <input type="text" class="art-label" value="${art.options.label || ''}" data-idx="${index}" placeholder="e.g. version">
+                            <input type="text" class="art-label" value="${escapeHtml(art.options.label || '')}" data-idx="${index}" placeholder="e.g. version">
                         </div>
                         <div class="form-group">
                             <label>Right Text (Value)</label>
-                            <input type="text" class="art-value" value="${art.options.value || ''}" data-idx="${index}" placeholder="e.g. v1.2.3">
+                            <input type="text" class="art-value" value="${escapeHtml(art.options.value || '')}" data-idx="${index}" placeholder="e.g. v1.2.3">
                         </div>
                     </div>
                 ` + colorRow(art, index);
@@ -347,7 +341,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 optionsHTML = `
                     <div class="form-group">
                         <label>Repository Name</label>
-                        <input type="text" class="art-repo" value="${art.options.repo || ''}" data-idx="${index}" placeholder="e.g. my-project">
+                        <input type="text" class="art-repo" value="${escapeHtml(art.options.repo || '')}" data-idx="${index}" placeholder="e.g. my-project">
                     </div>
                 ` + colorRow(art, index);
             }
@@ -355,12 +349,12 @@ document.addEventListener('DOMContentLoaded', () => {
             el.innerHTML = `
                 <div class="form-group">
                     <label>Type</label>
-                    <select class="art-type" data-idx="${index}" style="width:100%; padding:0.75rem; border-radius:8px; background:rgba(0,0,0,0.3); border:1px solid var(--glass-border); color:var(--text-main);">
+                    <select class="art-type" data-idx="${index}">
                         ${typeOptions}
                     </select>
                 </div>
                 ${optionsHTML}
-                ${state.artifacts.length > 1 ? `<button class="remove-artifact" data-idx="${index}">×</button>` : ''}
+                ${state.artifacts.length > 1 ? `<button type="button" class="remove-artifact" aria-label="Remove artifact" data-idx="${index}">×</button>` : ''}
             `;
             ui.artifactsList.appendChild(el);
         });
@@ -598,16 +592,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const manifest = generateManifest();
             const jsonStr = JSON.stringify(manifest, null, 2);
             ui.jsonPreview.textContent = jsonStr;
-
-            let safeUser = (state.username || 'YOUR_NAME').trim();
-            if (!safeUser) safeUser = 'YOUR_NAME';
-            safeUser = safeUser.replace(/[^a-z0-9-_]/gi, '');
-            if (!safeUser) safeUser = 'YOUR_NAME';
-
-            if (ui.filepathHint) {
-                ui.filepathHint.textContent = `users/${safeUser}.json`;
-            }
-
             renderLivePreview(manifest);
         } catch (e) {
             console.error("Preview update error:", e);
@@ -688,21 +672,31 @@ document.addEventListener('DOMContentLoaded', () => {
         const jsonStr = JSON.stringify(manifest, null, 2);
 
         const title = `Add User [${manifest.user}]`;
-        const body = `Please add my user configuration to the daily rotation.\n\n\`\`\`json\n${jsonStr}\n\`\`\``;
+        const body = `Please add my user configuration to the hourly rotation.\n\n\`\`\`json\n${jsonStr}\n\`\`\``;
 
         const repo = 'codefl0w/gh-boards';
         const url = `https://github.com/${repo}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
-        window.open(url, '_blank');
+        window.open(url, '_blank', 'noopener');
     }
 
     // --- Helpers ---
+    function copyTextWithFeedback(text, button, successLabel) {
+        const originalText = button.textContent;
+        const restore = (label) => {
+            button.textContent = label;
+            setTimeout(() => { button.textContent = originalText; }, 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text)
+                .then(() => restore(successLabel))
+                .catch(() => restore('Copy failed'));
+        } else {
+            restore('Copy failed');
+        }
+    }
+
     function copyToClipboard() {
-        const text = ui.jsonPreview.textContent;
-        navigator.clipboard.writeText(text).then(() => {
-            const originalText = ui.copyBtn.textContent;
-            ui.copyBtn.textContent = 'Copied!';
-            setTimeout(() => ui.copyBtn.textContent = originalText, 2000);
-        });
+        copyTextWithFeedback(ui.jsonPreview.textContent, ui.copyBtn, 'Copied!');
     }
 
     function downloadJson() {

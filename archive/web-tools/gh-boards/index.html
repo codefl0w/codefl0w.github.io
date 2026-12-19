@@ -1,6 +1,7 @@
 ---
 layout: default
 title: gh-boards Generator
+description: "Configure and preview GitHub profile stat boards and badges with gh-boards."
 ---
 
 <link rel="stylesheet" href="style.css">
@@ -10,6 +11,7 @@ title: gh-boards Generator
     href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
 
+<div class="ghb-gen">
 <div class="background-glow"></div>
 
 <div class="container">
@@ -78,15 +80,11 @@ title: gh-boards Generator
                 </div>
             </div>
 
-            <div class="direct-link-container"
-                style="margin-bottom: 1rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 8px;">
-                <label
-                    style="font-size: 0.8rem; color: var(--text-muted); display: block; margin-bottom: 0.5rem;">Direct
-                    link of the preview</label>
-                <div style="display: flex; gap: 0.5rem;">
-                    <input type="text" id="direct-link-input" readonly
-                        style="flex: 1; padding: 0.5rem; border-radius: 4px; border: 1px solid var(--glass-border); background: rgba(0,0,0,0.3); color: var(--text-main); font-family: monospace;">
-                    <button class="btn btn-outline" id="copy-link-btn">Copy</button>
+            <div class="direct-link-container">
+                <label for="direct-link-input">Direct link of the preview</label>
+                <div class="ghb-direct-link-row">
+                    <input type="text" id="direct-link-input" readonly>
+                    <button type="button" class="btn btn-outline" id="copy-link-btn">Copy</button>
                 </div>
             </div>
 
@@ -99,25 +97,25 @@ title: gh-boards Generator
             <div class="preview-header">
                 <h3>Manifest JSON</h3>
                 <div class="actions">
-                    <button class="btn btn-primary" id="import-btn"
+                    <button type="button" class="btn btn-primary" id="import-btn"
                         style="background: #2ea44f;">Import JSON</button>
                 </div>
             </div>
-            <div style="position: relative;">
-                <pre><code id="json-preview" class="language-json">...</code></pre>
-                <div class="actions" style="position: absolute; top: 10px; right: 10px;">
-                    <button class="btn btn-sm btn-outline" id="copy-json-btn">Copy</button>
-                    <button class="btn btn-sm btn-outline" id="download-btn">Download</button>
+            <div class="ghb-json-wrap">
+                <div class="ghb-json-actions">
+                    <button type="button" class="btn btn-sm btn-outline" id="copy-json-btn">Copy</button>
+                    <button type="button" class="btn btn-sm btn-outline" id="download-btn">Download</button>
                 </div>
+                <pre><code id="json-preview" class="language-json">...</code></pre>
             </div>
 
             <div class="instructions">
                 <h3>How it works</h3>
                 <ol>
-                    <li><strong>Instant:</strong> Use the "Direct Link" above for an immediate preview. <u> Previews update only once every 24 hours.</u></li>
+                    <li><strong>Instant:</strong> Use the "Direct Link" above for an immediate preview. <u>Previews update only once every 24 hours.</u></li>
                     <li><strong>Hourly:</strong> Click "Add to Hourly Updates" to let the GitHub Bot manage a
                         persistent, hourly updated version of all your badges and boards.</li>
-                    <li><button class="btn btn-primary" type="button" style="background: #2ea44f;" onclick="location.href='/gh-boards/'">View all generated artifacts and use yours</button></li>
+                    <li><a class="btn btn-primary" style="background: #2ea44f; color: #121212;" href="/gh-boards/">View all generated artifacts and use yours</a></li>
                 </ol>
             </div>
         </section>
@@ -139,6 +137,7 @@ title: gh-boards Generator
             </div>
         </div>
     </div>
+</div>
 </div>
 
 <script src="app.js"></script>

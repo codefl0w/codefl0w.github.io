@@ -7,4 +7,5 @@ language: Python
 category: Reverse Engineering
 stars: 0
 github: "https://github.com/codefl0w/MarmDump"
+has_releases: false
 ---

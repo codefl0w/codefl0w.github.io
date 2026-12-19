@@ -1,123 +1,143 @@
 ---
 layout: default
 title: FRP Bypass Helper
+description: "Launch Android settings and system activities directly from your browser or via QR code."
 ---
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FRP Bypass Helper</title>
-  <link rel="stylesheet" href="/assets/css/style.css">
-  <style>
+<style>
+  .tool-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+
+  .tool-section-title {
+    text-align: center;
+    margin: 2rem 0 1rem;
+  }
+
+  .tool-disclaimer {
+    text-align: center;
+    color: #a0a0a0;
+    margin: 0 0 1rem;
+  }
+
+  .tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 1rem;
+  }
+
+  .tool-button {
+    background-color: #2edf85;
+    color: #121212;
+    padding: 1rem;
+    text-align: center;
+    border-radius: 10px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background 0.2s ease;
+    box-shadow: 0 2px 6px #404f7a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .tool-button:hover {
+    background-color: #00ffd5;
+  }
+
+  .tool-button img {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 0.5rem;
+  }
+
+  .tool-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.65rem;
+  }
+
+  .tool-actions a,
+  .tool-actions button {
+    font-size: 0.88rem;
+    padding: 0.45rem 0.8rem;
+    min-height: 40px;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .btn-launch {
+    background-color: #ff8ff5;
+    color: #121212;
+    text-decoration: none;
+  }
+
+  .btn-qr {
+    background-color: #d853cd;
+    color: #fff;
+  }
+
+  .qr-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.85);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    box-sizing: border-box;
+    z-index: 9999;
+    cursor: pointer;
+  }
+
+  .qr-overlay img {
+    max-width: 90vw;
+    max-height: 78vh;
+    border: 6px solid #fff;
+    border-radius: 12px;
+    cursor: default;
+  }
+
+  .qr-close-btn {
+    background: #1b223a;
+    color: #ffffff;
+    border: 1px solid #ff8ff5;
+    min-height: 44px;
+    padding: 0.55rem 1.25rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  @media (max-width: 680px) {
     .tool-container {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 2rem;
-    }
-
-    .tool-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-    }
-
-    .tool-button {
-      background-color: #2edf85;
-      color: #121212;
       padding: 1rem;
-      text-align: center;
-      border-radius: 10px;
-      font-weight: bold;
-      text-decoration: none;
-      transition: background 0.2s ease;
-      box-shadow: 0 2px 6px #404f7a;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
     }
+  }
+</style>
 
-    .tool-button:hover {
-      background-color: #00ffd5;
-    }
+<div id="qr-popup" class="qr-overlay" role="dialog" aria-modal="true" aria-label="QR Code preview" onclick="if (event.target === this) hideQR()">
+  <img id="qr-img" src="" alt="QR Code">
+  <button type="button" class="qr-close-btn" onclick="hideQR()">Close</button>
+</div>
 
-    .tool-button img {
-      width: 48px;
-      height: 48px;
-      margin-bottom: 0.5rem;
-    }
+<div class="tool-container">
+  <p>Tap any of the actions below to launch them in Android. Some activities may be blocked by your browser, distinguish them by looking for the ⚠️ icon.</p>
 
-    .tool-actions {
-      display: flex;
-      gap: 0.5rem;
-      margin-top: 0.5rem;
-    }
-
-    .tool-actions a,
-    .tool-actions button {
-      font-size: 0.85rem;
-      padding: 0.3rem 0.6rem;
-      border: none;
-      border-radius: 6px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .btn-launch {
-      background-color: #ff8ff5;
-      color: #121212;
-      text-decoration: none;
-    }
-
-    .btn-qr {
-      background-color: #d853cd;
-      color: #fff;
-    }
-
-    .qr-overlay {
-      display: none;
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background-color: rgba(0, 0, 0, 0.8);
-      justify-content: center;
-      align-items: center;
-      z-index: 9999;
-    }
-
-    .qr-overlay img {
-      max-width: 90vw;
-      max-height: 90vh;
-      border: 6px solid #fff;
-      border-radius: 12px;
-    }
-  </style>
-  <script>
-    function showQR(id, imgSrc) {
-      const overlay = document.getElementById('qr-popup');
-      const qrImg = document.getElementById('qr-img');
-      qrImg.src = imgSrc;
-      overlay.style.display = 'flex';
-    }
-    function hideQR() {
-      document.getElementById('qr-popup').style.display = 'none';
-    }
-  </script>
-</head>
-<body>
-  <div id="qr-popup" class="qr-overlay" onclick="hideQR()">
-    <img id="qr-img" src="" alt="QR Code">
-  </div>
-
-
-  <main class="tool-container">
-    <p>Tap any of the actions below to launch them in Android. Some activities may be blocked by your browser, distinguish them by looking for the ⚠️ icon. </p>
-
-    <center><h2>Universal</h2></center>
-    <div class="tool-grid">
+  <h2 class="tool-section-title">Universal</h2>
+  <div class="tool-grid">
       <div class="tool-button">
         <img src="/assets/img/icons/settings.png" alt="Settings Icon">
         Settings
@@ -216,7 +236,7 @@ title: FRP Bypass Helper
         </div>
       </div>
     </div>
-    <center><h2>Samsung</h2></center>
+    <h2 class="tool-section-title">Samsung</h2>
     <div class="tool-grid">
       <div class="tool-button">
         <img src="/assets/img/icons/samsung-file.png" alt="Samsung File Manager Icon">
@@ -261,7 +281,7 @@ title: FRP Bypass Helper
       </div>
     </div>
 
-    <center><h2>Xiaomi</h2></center>
+    <h2 class="tool-section-title">Xiaomi</h2>
     <div class="tool-grid">
       <div class="tool-button">
         <img src="/assets/img/icons/mi-file.png" alt="Mi File Manager Icon">
@@ -291,7 +311,7 @@ title: FRP Bypass Helper
         <img src="/assets/img/icons/activity-picker.png" alt="Activity Picker Icon">
         Activity Picker(⚠️)
         <div class="tool-actions">
-          <a class="btn-launch" href="intent:#Intent;component=com.android.settings/com.android.settings.ActivityPicker;scheme=android-app;end">Launch</a>
+          <a class="btn-launch" href="intent://#Intent;component=com.android.settings/com.android.settings.ActivityPicker;scheme=android-app;end">Launch</a>
           <button class="btn-qr" onclick="showQR('activitypickerqr', '/assets/img/qr/activity-picker.png')">QR</button>
         </div>
       </div>
@@ -308,13 +328,13 @@ title: FRP Bypass Helper
         <img src="/assets/img/icons/appvaultchina.png" alt="App Vault (China) Icon">
         App Vault (China)(⚠️)
         <div class="tool-actions">
-          <a class="btn-launch" href="intent:#Intent;component=com.mi.personalassistant/com.miui.personalassistant.picker.business.home.pages.PickerHomeActivity;scheme=android-app;end">Launch</a>
+          <a class="btn-launch" href="intent://#Intent;component=com.mi.personalassistant/com.miui.personalassistant.picker.business.home.pages.PickerHomeActivity;scheme=android-app;end">Launch</a>
           <button class="btn-qr" onclick="showQR('appvaultchina.png', '/assets/img/qr/appvaultchina.png')">QR</button>
         </div>
       </div>
     </div>
-    <center><h2>Third Party Apps</h2></center>
-    <center><p>All third party software along with their trademarks belong to their respective owners. This website uses official download links and is simply a redirector.</p></center>
+    <h2 class="tool-section-title">Third Party Apps</h2>
+    <p class="tool-disclaimer">All third party software along with their trademarks belong to their respective owners. This website uses official download links and is simply a redirector.</p>
     <div class="tool-grid">
       <div class="tool-button">
         <img src="/assets/img/icons/activity-manager.png" alt="Activity Manager Icon">
@@ -322,12 +342,24 @@ title: FRP Bypass Helper
         <div class="tool-actions">
           <a class="btn-launch" href="intent://com.activitymanager/#Intent;scheme=android-app;end">Launch</a>
           <button class="btn-qr" onclick="showQR('activitymanagerqr', '/assets/img/qr/activity-manager.png')">QR</button>
-          <a class="btn-download" href="https://f-droid.org/repo/com.activitymanager_553.apk" target="_blank">Download</a>
+          <a class="btn-download" href="https://f-droid.org/repo/com.activitymanager_570.apk" target="_blank" rel="noopener">Download</a>
         </div>
       </div>
-           
-    </div>
 
-  </main>
-</body>
-</html>
+    </div>
+</div>
+
+<script>
+  function showQR(id, imgSrc) {
+    const overlay = document.getElementById('qr-popup');
+    const qrImg = document.getElementById('qr-img');
+    qrImg.src = imgSrc;
+    overlay.style.display = 'flex';
+  }
+  function hideQR() {
+    document.getElementById('qr-popup').style.display = 'none';
+  }
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') hideQR();
+  });
+</script>

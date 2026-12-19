@@ -40,7 +40,7 @@ description: "Get in touch with fl0w for questions, ideas, and collaborations."
           <p class="contact-sub">DMs, updates & developer thoughts</p>
         </a>
 
-        <a class="contact-card" href="https://t.me/codefl0w#" target="_blank" rel="noopener">
+        <a class="contact-card" href="https://t.me/codefl0w" target="_blank" rel="noopener">
           <h2>
             <span class="contact-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">

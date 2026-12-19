@@ -226,7 +226,7 @@ description: "QuickADB is a polished open-source GUI for ADB and Fastboot with o
 
   .quickadb-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
     gap: 1rem;
   }
 
@@ -257,7 +257,7 @@ description: "QuickADB is a polished open-source GUI for ADB and Fastboot with o
 
   .quickadb-highlight {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: 1rem;
   }
 
@@ -527,7 +527,7 @@ description: "QuickADB is a polished open-source GUI for ADB and Fastboot with o
           <li>GSI flasher</li>
           <li>Partition manager</li>
           <li><code>super.img</code> extraction via <a href="https://github.com/codefl0w/unsuper" target="_blank" rel="noopener">unsuper</a></li>
-          <li><code>payload.bin</code> extraction via <a href="https://github.com/ssut/payload-dumper-go" target="_blank" rel="noopener">payload-dumper-go</a></li>
+          <li><code>payload.bin</code> extraction via <a href="https://github.com/ssut/payload-dumper-go" target="_blank" rel="noopener">payload-dumper-go</a> (unavailable on Windows ARM64)</li>
         </ul>
       </article>
       <article class="quickadb-card">
@@ -558,7 +558,7 @@ description: "QuickADB is a polished open-source GUI for ADB and Fastboot with o
     </button>
 
     <div id="quickadb-readme-body" class="quickadb-readme-body">
-      <div id="readme">Loading README.md...</div>
+      <div id="readme" class="markdown-body">Loading README.md...</div>
     </div>
   </section>
 </section>

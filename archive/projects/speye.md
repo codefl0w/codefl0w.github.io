@@ -7,4 +7,5 @@ language: Kotlin
 category: Android Tools
 stars: 4
 github: "https://github.com/codefl0w/Speye"
+has_releases: false
 ---

@@ -1,11 +1,12 @@
 ---
 layout: default
 title: Text Formatter
+description: "Client-side text formatter for casing, whitespace, sorting, deduplication, and line transforms."
 ---
 
 
 
-<main class="text-formatter-container">
+<div class="text-formatter-container">
 
     <textarea id="editor" placeholder="Type or paste your text here..." oninput="updateStats()"></textarea>
 
@@ -22,15 +23,15 @@ title: Text Formatter
 
             <div class="control-row">
                 <button class="control-btn accent" onclick="replaceText()">Replace</button>
-                <input type="text" id="replace-from" class="input-dark" placeholder="Find..." style="width: 100px;">
+                <input type="text" id="replace-from" class="input-dark" placeholder="Find...">
                 <span>with</span>
-                <input type="text" id="replace-to" class="input-dark" placeholder="Replace..." style="width: 100px;">
+                <input type="text" id="replace-to" class="input-dark" placeholder="Replace...">
                 <label><input type="checkbox" id="replace-cs"> Case sensitive</label>
             </div>
 
             <div class="control-row">
                 <button class="control-btn accent" onclick="addText()">Add</button>
-                <input type="text" id="add-text" class="input-dark" placeholder="Text to add..." style="width: 150px;">
+                <input type="text" id="add-text" class="input-dark" placeholder="Text to add...">
                 <span>to the</span>
                 <select id="add-pos">
                     <option value="start">start</option>
@@ -95,15 +96,15 @@ title: Text Formatter
 
         <!-- Row 4: Actions -->
         <div class="control-section" style="border: none;">
-            <button class="control-btn" onclick="copyText()"
+            <button type="button" id="copy-btn" class="control-btn" onclick="copyText()"
                 style="background-color: #4099ff; border-color: #4099ff; color: white;">Copy to Clipboard</button>
-            <button class="control-btn" onclick="clearText()"
+            <button type="button" class="control-btn" onclick="clearText()"
                 style="background-color: #c92a2a; border-color: #c92a2a; color: white;">Clear</button>
         </div>
 
     </div>
 
-</main>
+</div>
 
 <script>
     const editor = document.getElementById('editor');
@@ -229,11 +230,26 @@ title: Text Formatter
         updateStats();
     }
 
-    function copyText() {
-        editor.select();
-        document.execCommand('copy');
-        window.getSelection().removeAllRanges();
-        alert('Copied to clipboard!');
+    async function copyText() {
+        const copyBtn = document.getElementById('copy-btn');
+        const original = copyBtn.textContent;
+        const showStatus = (msg) => {
+            copyBtn.textContent = msg;
+            setTimeout(() => { copyBtn.textContent = original; }, 1600);
+        };
+        try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(editor.value);
+            } else {
+                editor.select();
+                const ok = document.execCommand('copy');
+                window.getSelection().removeAllRanges();
+                if (!ok) throw new Error('copy failed');
+            }
+            showStatus('Copied!');
+        } catch (_) {
+            showStatus('Copy failed');
+        }
     }
 
     function clearText() {

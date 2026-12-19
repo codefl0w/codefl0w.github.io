@@ -4,6 +4,15 @@ layout: default
 {% assign repo_name = page.repo | default: page.title %}
 {% assign repo_url = page.github | default: "https://github.com/codefl0w/" | append: repo_name %}
 {% assign releases_url = repo_url | append: "/releases" %}
+{% assign repo_name_lower = repo_name | downcase %}
+{% assign live_stars = page.stars %}
+{% for p in site.data.projects %}
+  {% assign p_name_lower = p.name | downcase %}
+  {% if p_name_lower == repo_name_lower %}
+    {% assign live_stars = p.stars %}
+    {% break %}
+  {% endif %}
+{% endfor %}
 
 <script type="application/ld+json">
 {
@@ -37,12 +46,12 @@ layout: default
       {% if page.category %}
         <span class="pill-badge pill-badge--cat">{{ page.category }}</span>
       {% endif %}
-      {% if page.stars and page.stars > 0 %}
+      {% if live_stars and live_stars > 0 %}
         <span class="pill-badge pill-badge--stars">
           <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" fill="currentColor">
             <path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"></path>
           </svg>
-          {{ page.stars }} stars
+          {{ live_stars }} stars
         </span>
       {% endif %}
     </div>
@@ -65,9 +74,11 @@ layout: default
         </a>
       {% endif %}
 
+      {% unless page.has_releases == false %}
       <a href="{{ releases_url }}" target="_blank" rel="noopener" class="btn btn-secondary">
         Releases / Downloads
       </a>
+      {% endunless %}
     </div>
   </header>
 

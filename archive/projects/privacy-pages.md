@@ -7,5 +7,5 @@ language: HTML
 category: Web Tools
 stars: 1
 github: "https://github.com/codefl0w/privacy-pages"
-demo: "http://privacy.codefl0w.xyz/"
+demo: "https://privacy.codefl0w.xyz/"
 ---

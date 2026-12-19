@@ -6,7 +6,7 @@ description: "Browse generated gh-boards files, search badges, and copy direct l
 
 <section class="ghb-browser">
   <p class="ghb-subtitle">
-    Browse generated assets in <code>/gh-boards/out</code>. Double-click folders to expand and files to open.
+    Browse generated assets in <code>/gh-boards/out</code>. Tap or click folders to expand, select a file to copy or open its link.
   </p>
 
   <div class="ghb-toolbar">
@@ -24,6 +24,7 @@ description: "Browse generated gh-boards files, search badges, and copy direct l
   <div class="ghb-selection">
     <div id="ghb-selected-path" class="ghb-selected-path">Select a file to copy a direct link.</div>
     <div class="ghb-selection-actions">
+      <button id="ghb-open-file" class="ghb-btn" type="button" disabled>Open</button>
       <button id="ghb-copy-url" class="ghb-btn" type="button" disabled>Copy URL</button>
       <button id="ghb-copy-md" class="ghb-btn" type="button" disabled>Copy Markdown</button>
     </div>
@@ -39,6 +40,7 @@ description: "Browse generated gh-boards files, search badges, and copy direct l
     const searchEl = document.getElementById("ghb-search");
     const statusEl = document.getElementById("ghb-status");
     const selectedPathEl = document.getElementById("ghb-selected-path");
+    const openFileBtn = document.getElementById("ghb-open-file");
     const copyUrlBtn = document.getElementById("ghb-copy-url");
     const copyMarkdownBtn = document.getElementById("ghb-copy-md");
 
@@ -142,6 +144,7 @@ description: "Browse generated gh-boards files, search badges, and copy direct l
     function setSelection(path, row) {
       selectedPath = path;
       selectedPathEl.textContent = path;
+      openFileBtn.disabled = false;
       copyUrlBtn.disabled = false;
       copyMarkdownBtn.disabled = false;
 
@@ -153,6 +156,7 @@ description: "Browse generated gh-boards files, search badges, and copy direct l
     function clearSelection() {
       selectedPath = "";
       selectedPathEl.textContent = "Select a file to copy a direct link.";
+      openFileBtn.disabled = true;
       copyUrlBtn.disabled = true;
       copyMarkdownBtn.disabled = true;
       if (selectedRow) selectedRow.classList.remove("ghb-row-selected");
@@ -294,23 +298,25 @@ description: "Browse generated gh-boards files, search badges, and copy direct l
     treeEl.addEventListener("click", (event) => {
       const rowEl = event.target.closest(".ghb-row");
       if (!rowEl) return;
-      if (rowEl.dataset.type !== "file") return;
+      if (rowEl.dataset.type === "folder") {
+        toggleFolder(rowEl);
+        return;
+      }
       setSelection(rowEl.dataset.path, rowEl);
     });
 
     treeEl.addEventListener("dblclick", (event) => {
       const rowEl = event.target.closest(".ghb-row");
-      if (!rowEl) return;
-
-      if (rowEl.dataset.type === "folder") {
-        toggleFolder(rowEl);
-        return;
-      }
-
+      if (!rowEl || rowEl.dataset.type !== "file") return;
       window.open(rowEl.dataset.path, "_blank", "noopener");
     });
 
     searchEl.addEventListener("input", applyFilter);
+
+    openFileBtn.addEventListener("click", () => {
+      if (!selectedPath) return;
+      window.open(selectedPath, "_blank", "noopener");
+    });
 
     copyUrlBtn.addEventListener("click", () => {
       if (!selectedPath) return;
@@ -328,7 +334,11 @@ description: "Browse generated gh-boards files, search badges, and copy direct l
         renderTree(fullTree, "");
       } catch (error) {
         countEl.textContent = "Failed to load index";
-        treeEl.innerHTML = `<div class="ghb-empty">${error.message}</div>`;
+        treeEl.innerHTML = "";
+        const emptyEl = document.createElement("div");
+        emptyEl.className = "ghb-empty";
+        emptyEl.textContent = error.message;
+        treeEl.appendChild(emptyEl);
       }
     })();
   })();

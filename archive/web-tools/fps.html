@@ -1,86 +1,93 @@
 ---
 layout: default
 title: Refresh Rate Test
+description: "Render a spinning WebGL cube to observe your display refresh rate and frame delivery."
 ---
 
 <style>
-  body {
-    margin: 0;
+  .site-header {
+    position: relative;
+    z-index: 10;
+  }
+
+  .site-footer {
+    position: relative;
+    z-index: 10;
+  }
+
+  .fps-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(360px, 68vh, 800px);
     background: #000;
     overflow: hidden;
   }
 
   #gl {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   #fps {
-    position: fixed;
-    top: 0;
-    right: 0;
-    padding: 2.5rem;
-    z-index: 9999;
-    transform: scale(1);
-    transform-origin: top right;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    z-index: 5;
   }
 
-  main {
-    padding: 0;
+  #fps > div {
+    position: static !important;
   }
 </style>
 
-<main>
+<div class="fps-stage" id="fps-stage">
   <div id="fps"></div>
   <canvas id="gl"></canvas>
+</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/stats.js@0.17.0/build/stats.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/stats.js@0.17.0/build/stats.min.js"></script>
 
-  <script>
-    const canvas = document.getElementById("gl");
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+<script>
+  const stage = document.getElementById("fps-stage");
+  const canvas = document.getElementById("gl");
 
-    const renderer = new THREE.WebGLRenderer({ canvas });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(window.devicePixelRatio);
+  const renderer = new THREE.WebGLRenderer({ canvas });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      75,
-      window.innerWidth / window.innerHeight,
-      0.1,
-      1000
-    );
-    camera.position.z = 3;
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+  camera.position.z = 3;
 
-    const geometry = new THREE.BoxGeometry();
-    const material = new THREE.MeshNormalMaterial();
-    const cube = new THREE.Mesh(geometry, material);
-    scene.add(cube);
+  function resizeStage() {
+    const width = stage.clientWidth || window.innerWidth;
+    const height = stage.clientHeight || 400;
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+  }
 
-    const stats = new Stats();
-    stats.showPanel(0);
-    document.getElementById("fps").appendChild(stats.dom);
+  const geometry = new THREE.BoxGeometry();
+  const material = new THREE.MeshNormalMaterial();
+  const cube = new THREE.Mesh(geometry, material);
+  scene.add(cube);
 
-    function animate() {
-      stats.begin();
-      cube.rotation.x += 0.01;
-      cube.rotation.y += 0.01;
-      renderer.render(scene, camera);
-      stats.end();
-      requestAnimationFrame(animate);
-    }
+  const stats = new Stats();
+  stats.showPanel(0);
+  document.getElementById("fps").appendChild(stats.dom);
 
-    animate();
+  resizeStage();
 
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-  </script>
-</main>
+  function animate() {
+    stats.begin();
+    cube.rotation.x += 0.01;
+    cube.rotation.y += 0.01;
+    renderer.render(scene, camera);
+    stats.end();
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+  window.addEventListener("resize", resizeStage);
+</script>

@@ -26,7 +26,7 @@ permalink: /sitemap.xml
       {% if ext == 'md' or ext == 'markdown' or ext == 'html' or ext == 'htm' %}
   <url>
     <loc>{{ site.url | append: url }}</loc>
-    <lastmod>{% if page.date %}{{ page.date | date_to_xmlschema }}{% else %}{{ site.time | date_to_xmlschema }}{% endif %}</lastmod>
+    {% if page.date %}<lastmod>{{ page.date | date_to_xmlschema }}</lastmod>{% endif %}
     {% if url == '/' %}
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>

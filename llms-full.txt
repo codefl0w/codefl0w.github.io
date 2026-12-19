@@ -15,6 +15,7 @@ permalink: /llms-full.txt
 - X / Twitter: https://x.com/codefl0w_ (@codefl0w_)
 - Telegram: https://t.me/codefl0w
 - XDA Profile: https://xdaforums.com/m/fl0w.12361087/
+- Email: fl0w_dev@protonmail.com
 - Primary Technologies: Python, Kotlin, Shell, Android SDK, Reverse Engineering.
 
 ---

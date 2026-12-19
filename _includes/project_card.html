@@ -1,5 +1,4 @@
 {% assign project = include.project | default: project %}
-{% assign proj_url = project.page | default: project.github %}
 <article class="project-card"
   data-name="{{ project.name | downcase }}"
   data-category="{{ project.category | downcase }}"

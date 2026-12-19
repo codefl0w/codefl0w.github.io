@@ -125,7 +125,7 @@
 - name: Ares-Backlight-Changer
   slug: ares-backlight-changer
   description: Change backlight colors for Redmi K40 Gaming [ARES/ARESIN].
-  language: Shell
+  language: Java
   stars: 4
   category: Android Tools
   featured: false
@@ -207,7 +207,7 @@
   featured: false
   github: https://github.com/codefl0w/privacy-pages
   page: /archive/projects/privacy-pages.html
-  demo: http://privacy.codefl0w.xyz/
+  demo: https://privacy.codefl0w.xyz/
   topics:
   - privacy-policy
   - android

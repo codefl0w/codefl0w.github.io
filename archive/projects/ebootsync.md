@@ -7,4 +7,5 @@ language: Python
 category: Reverse Engineering
 stars: 1
 github: "https://github.com/codefl0w/EbootSync"
+has_releases: false
 ---
