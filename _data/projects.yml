@@ -3,7 +3,7 @@
   description: Python-based graphical interface for automating ADB & fastboot commands
     and workflows.
   language: Python
-  stars: 217
+  stars: 218
   category: Android Tools
   featured: true
   github: https://github.com/codefl0w/QuickADB
@@ -19,7 +19,7 @@
   slug: mtkclient-windows-installer
   description: Fully automated installer / updater for MTKClient on Windows.
   language: Python
-  stars: 170
+  stars: 172
   category: Android Tools
   featured: true
   github: https://github.com/codefl0w/mtkclient-windows-installer
@@ -34,7 +34,7 @@
   slug: unsuper
   description: The fastest Android super.img partition dumper ever, written in Python.
   language: Python
-  stars: 26
+  stars: 27
   category: Android Tools
   featured: true
   github: https://github.com/codefl0w/unsuper
