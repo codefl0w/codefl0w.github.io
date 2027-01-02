@@ -1,0 +1,1457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BadOmen - Lightweight Native Control Hub for HP OMEN &amp; Victus</title>
+  <meta name="description" content="Native C++20 replacement for HP OMEN Gaming Hub. Under 1 MB RAM in the tray, instant launch, custom fan curves, 8 live keyboard animations, GPU MUX, and zero custom kernel drivers.">
+  <meta name="theme-color" content="#0b0d12">
+  <link rel="canonical" href="https://codefl0w.xyz/badomen/">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://codefl0w.xyz/badomen/">
+  <meta property="og:title" content="BadOmen - Native Replacement for HP OMEN Gaming Hub">
+  <meta property="og:description" content="Control HP OMEN &amp; Victus fans, power limits, GPU MUX, and keyboard RGB in ~6 MB RAM open and under 1 MB in the tray. Zero ads, zero drivers.">
+  <meta property="og:image" content="https://codefl0w.xyz/badomen/assets/dashboard.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --bg-surface: #12151e;
+      --bg-elevated: #171b26;
+      --bg-code: #0e1118;
+      --border: #232838;
+      --border-strong: #32394f;
+      --text: #f1f5f9;
+      --text-muted: #98a4b8;
+      --text-dim: #667288;
+      --accent: #e63946;
+      --accent-hover: #f04754;
+      --accent-soft: rgba(230, 57, 70, 0.12);
+      --cyan: #22d3ee;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --sans: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: "Cascadia Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+      --radius: 8px;
+      --max-w: 1080px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 15px;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    code, pre, .mono {
+      font-family: var(--mono);
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 13, 18, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 58px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand img {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+    }
+
+    .brand-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--text);
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-link {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .back-link:hover {
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn:hover {
+      background: #1f2433;
+      border-color: #464f6d;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 58px 0 44px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .hero-dot {
+      width: 7px;
+      height: 7px;
+      background: var(--accent);
+      transform: rotate(45deg);
+      display: inline-block;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(2.1rem, 4.4vw, 3.2rem);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+      max-width: 19ch;
+    }
+
+    .hero h1 span {
+      color: var(--text-muted);
+    }
+
+    .hero-lead {
+      margin: 20px 0 0;
+      max-width: 64ch;
+      font-size: 16px;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 26px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      margin-top: 22px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .hero-meta span::before {
+      content: "/ ";
+      color: #394159;
+    }
+
+    .hero-meta span:first-child::before {
+      content: "";
+    }
+
+    /* Hard numbers strip */
+    .metrics-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    .metric-cell {
+      padding: 22px 24px;
+      border-right: 1px solid var(--border);
+      min-width: 0;
+    }
+
+    .metric-cell:last-child {
+      border-right: none;
+    }
+
+    .metric-val {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .metric-val.accent {
+      color: var(--accent);
+    }
+
+    .metric-label {
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* Sections */
+    .section {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 26px;
+    }
+
+    .section-kicker {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .section h2 {
+      margin: 0;
+      font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .section-sub {
+      margin: 8px 0 0;
+      color: var(--text-muted);
+      max-width: 62ch;
+      font-size: 14.5px;
+    }
+
+    /* Tabbed screenshot showcase */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      padding: 7px 13px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .shot-stage {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .shot-panel {
+      display: none;
+    }
+
+    .shot-panel.active {
+      display: block;
+    }
+
+    .shot-frame {
+      padding: 16px;
+      background: #0d1017;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .shot-frame img {
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      width: 100%;
+      height: auto;
+    }
+
+    .shot-overlays {
+      padding: 36px 24px;
+      background: #0d1017;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .overlay-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: 100%;
+    }
+
+    .overlay-item img {
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: zoom-in;
+      width: auto;
+      max-width: 100%;
+    }
+
+    .overlay-note {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    .shot-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .shot-caption strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .zoom-hint {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    /* Comparison table & RAM bars */
+    .ram-bars {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .ram-row {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr) 96px;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+    }
+
+    .ram-name {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .ram-name strong {
+      color: var(--text);
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #0d1017;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+    }
+
+    .bar-fill.official {
+      width: 100%;
+      background: #3d465e;
+    }
+
+    .bar-fill.open {
+      width: 1.4%;
+      min-width: 7px;
+      background: var(--accent);
+    }
+
+    .bar-fill.tray {
+      width: 0.3%;
+      min-width: 3px;
+      background: var(--green);
+    }
+
+    .ram-val {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .ram-val.good {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      background: var(--bg-elevated);
+    }
+
+    td:first-child {
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    td:nth-child(2) {
+      color: var(--text-muted);
+    }
+
+    td:nth-child(3) {
+      color: var(--text);
+    }
+
+    .hl {
+      color: var(--green);
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+
+    /* Capabilities hairline grid */
+    .cap-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--border);
+      gap: 1px;
+    }
+
+    .cap-card {
+      background: var(--bg-surface);
+      padding: 24px;
+    }
+
+    .cap-num {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      margin-bottom: 8px;
+    }
+
+    .cap-card h3 {
+      margin: 0 0 10px;
+      font-size: 16.5px;
+      letter-spacing: -0.01em;
+    }
+
+    .cap-card p {
+      margin: 0 0 14px;
+      color: var(--text-muted);
+      font-size: 13.8px;
+      line-height: 1.6;
+    }
+
+    .cap-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cap-list li {
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .cap-list li::before {
+      content: "-";
+      position: absolute;
+      left: 0;
+      color: var(--text-dim);
+      font-family: var(--mono);
+    }
+
+    .cap-list code {
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* CLI terminal panel */
+    .cli-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-code);
+      overflow: hidden;
+    }
+
+    .cli-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+    }
+
+    .cli-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cli-pre {
+      display: none;
+      margin: 0;
+      padding: 18px 20px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #d8e1f0;
+    }
+
+    .cli-pre.active {
+      display: block;
+    }
+
+    .cli-pre .cm {
+      color: var(--text-dim);
+    }
+
+    .cli-pre .cmd {
+      color: var(--cyan);
+    }
+
+    /* Setup & docs split */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .steps {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 14px;
+    }
+
+    .steps li {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 12px;
+      font-size: 13.8px;
+      color: var(--text-muted);
+    }
+
+    .step-n {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      width: 24px;
+      height: 24px;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .steps strong {
+      color: var(--text);
+    }
+
+    .note-box {
+      margin-top: 18px;
+      padding: 13px 15px;
+      border-left: 2px solid var(--border-strong);
+      background: var(--bg-code);
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .note-box strong {
+      color: var(--text);
+    }
+
+    .doc-links {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .doc-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-code);
+      font-size: 13px;
+      transition: border-color 0.14s ease;
+    }
+
+    .doc-link:hover {
+      border-color: var(--border-strong);
+    }
+
+    .doc-link strong {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .doc-link span {
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .build-code {
+      margin: 14px 0 0;
+      padding: 12px 14px;
+      background: var(--bg-code);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #d8e1f0;
+      overflow-x: auto;
+    }
+
+    /* Footer */
+    footer {
+      padding: 36px 0 48px;
+      font-size: 13px;
+      color: var(--text-dim);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(6, 8, 12, 0.92);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: min(1240px, 95vw);
+      max-height: 90vh;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      width: auto;
+      height: auto;
+    }
+
+    .panel, .cap-card, .cli-box, .table-wrap, .shot-stage {
+      min-width: 0;
+    }
+
+    @media (max-width: 860px) {
+      .nav-links {
+        display: none;
+      }
+      .metrics-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .metric-cell:nth-child(2) {
+        border-right: none;
+      }
+      .metric-cell:nth-child(1), .metric-cell:nth-child(2) {
+        border-bottom: 1px solid var(--border);
+      }
+      .cap-grid, .two-col {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .ram-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 6px;
+      }
+      .ram-val {
+        text-align: left;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .container {
+        padding: 0 16px;
+      }
+      .hero {
+        padding: 40px 0 32px;
+      }
+      .section {
+        padding: 44px 0;
+      }
+      .back-link, .brand-tag {
+        display: none;
+      }
+      .metric-cell {
+        padding: 16px;
+      }
+      .shot-caption {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .doc-link {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">
+        <img src="assets/logo.svg" alt="BadOmen logo" width="26" height="26">
+        <span>BadOmen</span>
+        <span class="brand-tag">C++20 / Win32</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#screenshots">Screenshots</a>
+        <a href="#compare">Compare</a>
+        <a href="#features">Capabilities</a>
+        <a href="#cli">CLI</a>
+        <a href="#download">Download</a>
+      </nav>
+
+      <div class="nav-right">
+        <a class="back-link" href="/">codefl0w.xyz</a>
+        <a class="btn btn-primary btn-sm" href="https://github.com/codefl0w/BadOmen/releases/latest" target="_blank" rel="noopener">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <div class="hero-eyebrow">
+          <span class="hero-dot" aria-hidden="true"></span>
+          <span>HP OMEN &amp; HP Victus Hardware Controller</span>
+        </div>
+
+        <h1>Control your OMEN or Victus <span>without a 700 MB browser.</span></h1>
+
+        <p class="hero-lead">
+          BadOmen is a native Windows replacement for HP OMEN Gaming Hub. It talks straight to your laptop's BIOS WMI, USB HID, NVML, NVAPI, and monitor DDC/CI interfaces with zero ads, zero telemetry, zero custom kernel drivers, and under 1 MB of RAM while sitting in the system tray.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://github.com/codefl0w/BadOmen/releases/latest" target="_blank" rel="noopener">Download Latest Release</a>
+          <a class="btn" href="https://github.com/codefl0w/BadOmen" target="_blank" rel="noopener">Source on GitHub</a>
+          <a class="btn" href="https://github.com/codefl0w/BadOmen/tree/main/docs" target="_blank" rel="noopener">Protocol Docs</a>
+        </div>
+
+        <div class="hero-meta">
+          <span>Windows 10 / 11 x64</span>
+          <span>Single portable EXE</span>
+          <span>Static /MT (no VC++ redist)</span>
+          <span>GUI + standalone CLI</span>
+          <span>Open source</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-bar" aria-label="Key metrics">
+      <div class="container">
+        <div class="metrics-strip">
+          <div class="metric-cell">
+            <div class="metric-val accent">&lt; 1 MB</div>
+            <div class="metric-label">Private Working Set in tray (~6 MB open)</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">~1 MB</div>
+            <div class="metric-label">Single static EXE, zero external DLLs</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">0</div>
+            <div class="metric-label">Custom kernel drivers, hooks, or network calls</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-val">8</div>
+            <div class="metric-label">Built-in keyboard RGB animations (no Light Studio)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="screenshots">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Interface</div>
+            <h2>Native Win32 UI, instant wake from tray</h2>
+            <p class="section-sub">Press the OMEN Key to pull BadOmen up immediately; press it again to hide it back to the tray. Translucent Windows 11 Acrylic backdrop with zero Chromium or Electron overhead.</p>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Application screenshots">
+          <button type="button" class="tab-btn" role="tab" aria-selected="true" data-shot="dashboard">Dashboard</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-shot="performance">Performance &amp; Fans</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-shot="lighting">Keyboard RGB</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-shot="power">BIOS Power &amp; CleanCreek</button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-shot="overlays">Fn+P OSD &amp; Vitals HUD</button>
+        </div>
+
+        <div class="shot-stage">
+          <div class="shot-panel active" data-shot-panel="dashboard">
+            <div class="shot-frame">
+              <img src="assets/dashboard.png" alt="BadOmen Dashboard showing CPU, GPU, RAM, fan RPM, refresh rate, and lighting controls" width="960" height="640">
+            </div>
+            <div class="shot-caption">
+              <span><strong>Dashboard</strong> - Live CPU, GPU, RAM, and fan gauges, quick profile switch, display Hz buttons, and lighting status.</span>
+              <span class="zoom-hint">Click image to zoom</span>
+            </div>
+          </div>
+
+          <div class="shot-panel" data-shot-panel="performance">
+            <div class="shot-frame">
+              <img src="assets/performance.png" alt="BadOmen Performance tab with interactive 5-point custom fan curve editor and GPU power budget" width="960" height="640" loading="lazy">
+            </div>
+            <div class="shot-caption">
+              <span><strong>Performance &amp; Fan Curves</strong> - 4 editable curve profiles with JSON import/export, 3-sensor auto cooling, and hard thermal safety floors.</span>
+              <span class="zoom-hint">Click image to zoom</span>
+            </div>
+          </div>
+
+          <div class="shot-panel" data-shot-panel="lighting">
+            <div class="shot-frame">
+              <img src="assets/lighting.png" alt="BadOmen Keyboard Lighting tab with interactive keyboard zone preview and 8 live animations" width="960" height="640" loading="lazy">
+            </div>
+            <div class="shot-caption">
+              <span><strong>Keyboard Lighting</strong> - Interactive keycap visualizer, 4-zone/1-zone/HID support, brightness, idle timeout, and 8 live animations.</span>
+              <span class="zoom-hint">Click image to zoom</span>
+            </div>
+          </div>
+
+          <div class="shot-panel" data-shot-panel="power">
+            <div class="shot-frame">
+              <img src="assets/power-cleancreek.png" alt="BadOmen BIOS CPU power limit sliders and CleanCreek reverse-fan dust cleaning" width="960" height="640" loading="lazy">
+            </div>
+            <div class="shot-caption">
+              <span><strong>BIOS Power &amp; CleanCreek</strong> - Direct PL1/PL2/PL4/IccMax sliders, Adaptive Power Governor, Load-Line Calibration, and 15s dust purge.</span>
+              <span class="zoom-hint">Click image to zoom</span>
+            </div>
+          </div>
+
+          <div class="shot-panel" data-shot-panel="overlays">
+            <div class="shot-overlays">
+              <div class="overlay-item">
+                <img src="assets/osd.png" alt="Fn+P frosted quick performance profile switcher overlay" loading="lazy">
+                <span class="overlay-note">Fn+P Quick Switcher Overlay - cycles Eco, Balanced, Performance, and Unleashed directly from the keyboard.</span>
+              </div>
+              <div class="overlay-item">
+                <img src="assets/hud.png" alt="Click-through always-on-top Floating Vitals HUD" loading="lazy">
+                <span class="overlay-note">Floating Vitals HUD - click-through glass pill pinned to any screen corner with zero game injection.</span>
+              </div>
+            </div>
+            <div class="shot-caption">
+              <span><strong>Overlays</strong> - Native layered Win32 overlays that never inject DLLs into games or trigger anti-cheat.</span>
+              <span class="zoom-hint">Click image to zoom</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="compare">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Comparison</div>
+            <h2>Why replace HP OMEN Gaming Hub</h2>
+            <p class="section-sub">Same hardware hooks under the hood, none of the web views, storefronts, telemetry daemons, or 700 MB idle footprint.</p>
+          </div>
+        </div>
+
+        <div class="ram-bars" aria-label="Task Manager Private Working Set comparison">
+          <div class="ram-row">
+            <div class="ram-name">Official OMEN Gaming Hub</div>
+            <div class="bar-track"><div class="bar-fill official"></div></div>
+            <div class="ram-val">700+ MB</div>
+          </div>
+          <div class="ram-row">
+            <div class="ram-name"><strong>BadOmen</strong> (window open)</div>
+            <div class="bar-track"><div class="bar-fill open"></div></div>
+            <div class="ram-val good">~6 MB</div>
+          </div>
+          <div class="ram-row">
+            <div class="ram-name"><strong>BadOmen</strong> (system tray)</div>
+            <div class="bar-track"><div class="bar-fill tray"></div></div>
+            <div class="ram-val good">&lt; 1 MB</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Area</th>
+                <th>Official OMEN Gaming Hub</th>
+                <th>BadOmen</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Idle RAM</td>
+                <td>700+ MB across Store app + HP HSA &amp; analytics services</td>
+                <td><span class="hl">~6 MB</span> open, <span class="hl">&lt; 1 MB</span> in tray (GDI+ tears down when hidden)</td>
+              </tr>
+              <tr>
+                <td>Launch speed</td>
+                <td>5-15s splash screen and browser startup</td>
+                <td>Instant window open and OMEN Key front/tray toggle</td>
+              </tr>
+              <tr>
+                <td>Package size</td>
+                <td>Hundreds of MB + Store dependencies + background updaters</td>
+                <td>Single ~1 MB static portable EXE, zero installer</td>
+              </tr>
+              <tr>
+                <td>Keyboard RGB</td>
+                <td>Static zones unless you also install OMEN Light Studio</td>
+                <td>8 built-in animations (including live <em>Thermal Vitals</em>) + boot restore</td>
+              </tr>
+              <tr>
+                <td>Fan curves</td>
+                <td>Single basic curve tied to the heavy background suite</td>
+                <td>3-sensor smart auto + 4 named custom curve profiles + JSON import/export</td>
+              </tr>
+              <tr>
+                <td>Hybrid dGPU</td>
+                <td>Frequently polls and wakes sleeping NVIDIA dGPUs on battery</td>
+                <td>Zero-wake <code>cfgmgr32</code> D0/D3 check; leaves sleeping dGPUs in D3</td>
+              </tr>
+              <tr>
+                <td>Ads &amp; telemetry</td>
+                <td>Storefronts, giveaways, login prompts, HP Insights Analytics</td>
+                <td>Zero ads, zero login, zero network calls, one-click reversible HP service mute</td>
+              </tr>
+              <tr>
+                <td>Anti-cheat safety</td>
+                <td>Vendor helper drivers and injected game overlays</td>
+                <td>Zero custom kernel drivers, zero input hooks, zero DLL injection</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Capabilities</div>
+            <h2>Built for every HP OMEN &amp; Victus</h2>
+            <p class="section-sub">Capabilities are probed live from BIOS on startup rather than hardcoded for a single laptop model, covering 2018-2026+ laptops and OMEN desktops.</p>
+          </div>
+        </div>
+
+        <div class="cap-grid">
+          <article class="cap-card">
+            <div class="cap-num">01 / PERFORMANCE &amp; POWER</div>
+            <h3>Real profiles, not empty labels</h3>
+            <p>Switching Eco, Balanced, Performance, or Unleashed writes the full BIOS thermal policy, GPU power budget, CPU power limits, and Windows 11 AC/Battery power mode.</p>
+            <ul class="cap-list">
+              <li>BIOS CPU sliders for <code>PL1</code>, <code>PL2</code>, <code>PL4</code>, <code>IccMax</code>, and Load-Line Calibration</li>
+              <li>Adaptive Power Governor balances chassis heat, GPU sharing, and AC battery drain</li>
+              <li>30s EC heartbeat and sleep-resume sync keep firmware from silently resetting limits</li>
+            </ul>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-num">02 / COOLING &amp; FANS</div>
+            <h3>Multi-profile curves with hard safety floors</h3>
+            <p>Tracks CPU, GPU, and chassis surface sensors together with anti-hunting smoothing, zero-RPM idle in Balanced mode, and automatic fail-safe fallbacks.</p>
+            <ul class="cap-list">
+              <li>4 editable 5-point fan curve slots (<code>Quiet</code>, <code>Balanced</code>, <code>Gaming</code>, <code>Custom</code>)</li>
+              <li>Share single curves or all 4 profiles via clean JSON import/export</li>
+              <li><code>86 C</code> (min 75%) and <code>92 C</code> (100%) safety floors, Desktop 7-fan support, and 15s CleanCreek dust purge</li>
+            </ul>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-num">03 / KEYBOARD LIGHTING</div>
+            <h3>Live RGB without Light Studio</h3>
+            <p>Auto-detects 4-zone OMEN WMI, 1-zone Victus WMI, legacy 2018-2020 OMEN keyboards, and USB-IF HID LampArray devices.</p>
+            <ul class="cap-list">
+              <li>8 animations: <em>Rainbow Wave</em>, <em>Breathing</em>, <em>Color Cycle</em>, <em>Scanner</em>, <em>Fire</em>, <em>Cyber Wave</em>, <em>Starlight</em>, <em>Thermal Vitals</em></li>
+              <li>Brightness slider, <code>Fn+F4</code> sync, quick presets, and BIOS idle auto-off</li>
+              <li>Automatically restores your last colors, brightness, and effect at boot when autostart is on</li>
+            </ul>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-num">04 / GPU &amp; DISPLAYS</div>
+            <h3>MUX, tuning, and external monitors</h3>
+            <p>Direct GPU MUX switching and driverless NVIDIA tuning alongside primary panel refresh rate switching and DDC/CI external monitor controls.</p>
+            <ul class="cap-list">
+              <li>BIOS MUX switch (Hybrid / Discrete / Optimus / UMA) plus <code>cTGP</code> and Dynamic Boost (<code>PPAB</code>)</li>
+              <li>Opt-in NVAPI P0 Core/Memory clock offsets and automatic Eco 60 FPS cap (auto-unloads DLL after use)</li>
+              <li>External monitor brightness, contrast, color presets, and HDMI/DP/USB-C input switching</li>
+            </ul>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-num">05 / AUTOMATION &amp; COEXISTENCE</div>
+            <h3>Silent takeover, fully reversible</h3>
+            <p>Runs elevated at logon via native Windows Task Scheduler COM with zero UAC popups, surviving battery unplugs and long uptimes.</p>
+            <ul class="cap-list">
+              <li>OMEN Key toggles BadOmen front/tray; <code>Fn+P</code> triggers the frosted quick switcher</li>
+              <li>Auto-drop to 60 Hz + Eco on battery; zero-hook Game Auto-Boost on launch/exit</li>
+              <li>One-click reversible disabler pauses OMEN Hub, HP Insights Analytics, HP HSA services, and hidden UWP tasks</li>
+            </ul>
+          </article>
+
+          <article class="cap-card">
+            <div class="cap-num">06 / OPTIMIZER, SPECS &amp; CLI</div>
+            <h3>Fast cleanup and full hardware visibility</h3>
+            <p>Replaces HP's slow multi-process cleaner with a streaming Win32 temp/cache cleaner and single-pass standby RAM booster, plus a full Device Specs tab and CLI.</p>
+            <ul class="cap-list">
+              <li>Cleans temp files, safe browser caches (never logins/cookies), game launcher caches, and Recycle Bin</li>
+              <li>Single-pass standby list purge and idle app trim without freezing active games or audio</li>
+              <li>Inspect CPU, DIMMs, BIOS XMP certification, GPUs, NVMe drives, and smart AC adapter wattage</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cli">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Command Line</div>
+            <h2>Every hardware switch in a standalone CLI</h2>
+            <p class="section-sub">Script profiles, fan curves, external monitor inputs, or Stream Deck triggers with <code>badomen.exe</code>.</p>
+          </div>
+        </div>
+
+        <div class="cli-box">
+          <div class="cli-head">
+            <div class="cli-tabs" role="tablist" aria-label="CLI command categories">
+              <button type="button" class="tab-btn" role="tab" aria-selected="true" data-cli="cooling">Cooling &amp; Power</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cli="lighting">Keyboard RGB</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cli="gpu">GPU &amp; Monitors</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cli="system">Hub &amp; Optimizer</button>
+            </div>
+            <button type="button" class="btn btn-sm" id="copy-cli-btn">Copy commands</button>
+          </div>
+
+          <pre class="cli-pre active" data-cli-panel="cooling"><span class="cm"># Probe device capabilities &amp; live telemetry</span>
+<span class="cmd">badomen</span> probe
+<span class="cmd">badomen</span> sensors
+
+<span class="cm"># Performance profiles, BIOS power limits &amp; fans (Admin)</span>
+<span class="cmd">badomen</span> perf set unleashed
+<span class="cmd">badomen</span> powerlimit set 65 95 140 140
+<span class="cmd">badomen</span> fan curve list
+<span class="cmd">badomen</span> fan curve export quiet-profile.json --all
+<span class="cmd">badomen</span> cleancreek start</pre>
+
+          <pre class="cli-pre" data-cli-panel="lighting"><span class="cm"># WMI 4-Zone / 1-Zone &amp; USB HID LampArray control</span>
+<span class="cmd">badomen</span> rgb get
+<span class="cmd">badomen</span> rgb preset cyber
+<span class="cmd">badomen</span> rgb zone wasd #00FFAA
+<span class="cmd">badomen</span> rgb brightness 80
+<span class="cmd">badomen</span> rgb anim thermal
+<span class="cmd">badomen</span> hid set #00DCFF</pre>
+
+          <pre class="cli-pre" data-cli-panel="gpu"><span class="cm"># GPU MUX, power budget, NVAPI tuning &amp; display Hz</span>
+<span class="cmd">badomen</span> gpu get
+<span class="cmd">badomen</span> gpu set discrete
+<span class="cmd">badomen</span> gpupower set max
+<span class="cmd">badomen</span> gpu oc set 150 200
+<span class="cmd">badomen</span> display set 60
+
+<span class="cm"># External monitor DDC/CI (works without Admin)</span>
+<span class="cmd">badomen</span> monitor list
+<span class="cmd">badomen</span> monitor brightness 0 75
+<span class="cmd">badomen</span> monitor input 0 dp1</pre>
+
+          <pre class="cli-pre" data-cli-panel="system"><span class="cm"># Official OMEN Hub &amp; HP services coexistence (reversible)</span>
+<span class="cmd">badomen</span> hub status
+<span class="cmd">badomen</span> hub disable
+<span class="cmd">badomen</span> hub enable
+
+<span class="cm"># Native system cleaner &amp; standby RAM booster</span>
+<span class="cmd">badomen</span> optimize scan
+<span class="cmd">badomen</span> optimize clean default
+<span class="cmd">badomen</span> optimize ram</pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="download">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Get Started</div>
+            <h2>Zero installer, 30-second setup</h2>
+            <p class="section-sub">Download the portable bundle from GitHub Releases or compile from source with MSVC C++20 and the Windows SDK.</p>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <h3>First-run setup</h3>
+            <ol class="steps">
+              <li>
+                <span class="step-n">1</span>
+                <div>Download <strong>badomen-gui.exe</strong> (or the ZIP bundle with both GUI and CLI) from GitHub Releases and verify against <code>SHA256SUMS.txt</code>.</div>
+              </li>
+              <li>
+                <span class="step-n">2</span>
+                <div>Run <strong>badomen-gui.exe</strong> and click <strong>Elevate (Admin)</strong> to unlock BIOS fans, profiles, power sliders, GPU MUX, and WMI RGB.</div>
+              </li>
+              <li>
+                <span class="step-n">3</span>
+                <div>Open <strong>Settings</strong>, enable <strong>Disable Official OMEN Hub &amp; HP Services</strong> (fully reversible), and toggle <strong>Launch on Windows boot (Elevated)</strong>.</div>
+              </li>
+            </ol>
+
+            <div class="note-box">
+              <strong>Without Administrator:</strong> CPU/GPU/RAM telemetry, display Hz, external DDC/CI monitors, Windows Power Mode, USB HID RGB, and the Floating Vitals HUD still work. Only HP's <code>root\wmi</code> BIOS interface requires elevation.
+            </div>
+
+            <div class="hero-actions" style="margin-top: 18px;">
+              <a class="btn btn-primary" href="https://github.com/codefl0w/BadOmen/releases/latest" target="_blank" rel="noopener">GitHub Releases</a>
+              <a class="btn" href="https://github.com/codefl0w/BadOmen/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3>Reverse-engineered protocol docs &amp; source</h3>
+            <p style="margin: 0; font-size: 13.8px; color: var(--text-muted);">
+              Every BIOS WMI command, byte offset, HID report, hotkey event, and OS API discovered from OMEN Gaming Hub is documented in plain markdown for anyone building tools on Windows or Linux.
+            </p>
+
+            <div class="doc-links">
+              <a class="doc-link" href="https://github.com/codefl0w/BadOmen/blob/main/docs/wmi-transport.md" target="_blank" rel="noopener">
+                <strong>docs/wmi-transport.md</strong>
+                <span>hpqBIntM &amp; SECU packets</span>
+              </a>
+              <a class="doc-link" href="https://github.com/codefl0w/BadOmen/blob/main/docs/bios-commands.md" target="_blank" rel="noopener">
+                <strong>docs/bios-commands.md</strong>
+                <span>35+ BIOS commands &amp; offsets</span>
+              </a>
+              <a class="doc-link" href="https://github.com/codefl0w/BadOmen/blob/main/docs/lighting.md" target="_blank" rel="noopener">
+                <strong>docs/lighting.md</strong>
+                <span>WMI RGB &amp; HID LampArray</span>
+              </a>
+              <a class="doc-link" href="https://github.com/codefl0w/BadOmen/blob/main/docs/events-and-hub.md" target="_blank" rel="noopener">
+                <strong>docs/events-and-hub.md</strong>
+                <span>Hotkeys &amp; Hub coexistence</span>
+              </a>
+              <a class="doc-link" href="https://github.com/codefl0w/BadOmen/blob/main/docs/system-apis.md" target="_blank" rel="noopener">
+                <strong>docs/system-apis.md</strong>
+                <span>NVML, NVAPI, DDC/CI, Optimizer</span>
+              </a>
+            </div>
+
+            <pre class="build-code">git clone https://github.com/codefl0w/BadOmen.git
+cd BadOmen &amp;&amp; build.bat</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>Built by <a href="/" style="color: var(--text); font-weight: 600;">fl0w</a>. Not affiliated with HP Inc.</div>
+      <div class="footer-links">
+        <a href="https://github.com/codefl0w/BadOmen" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://x.com/codefl0w_" target="_blank" rel="noopener">X / Twitter</a>
+        <a href="https://t.me/codefl0w" target="_blank" rel="noopener">Telegram</a>
+        <a href="mailto:fl0w_dev@protonmail.com">Proton Mail</a>
+        <a href="https://buymeacoffee.com/fl0w" target="_blank" rel="noopener">Buy Me a Coffee</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Full-size screenshot preview">
+    <img id="lightbox-img" src="" alt="">
+  </div>
+
+  <script>
+    (function () {
+      function wireTabs(btnSelector, panelSelector, attr) {
+        var btns = document.querySelectorAll(btnSelector);
+        var panels = document.querySelectorAll(panelSelector);
+        btns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var key = btn.getAttribute(attr);
+            btns.forEach(function (b) {
+              b.setAttribute("aria-selected", b === btn ? "true" : "false");
+            });
+            panels.forEach(function (p) {
+              p.classList.toggle("active", p.getAttribute(attr + "-panel") === key);
+            });
+          });
+        });
+      }
+
+      wireTabs("[data-shot]", "[data-shot-panel]", "data-shot");
+      wireTabs("[data-cli]", "[data-cli-panel]", "data-cli");
+
+      var copyBtn = document.getElementById("copy-cli-btn");
+      if (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          var active = document.querySelector(".cli-pre.active");
+          if (!active || !navigator.clipboard) return;
+          navigator.clipboard.writeText(active.textContent.trim()).then(function () {
+            copyBtn.textContent = "Copied";
+            setTimeout(function () { copyBtn.textContent = "Copy commands"; }, 1400);
+          });
+        });
+      }
+
+      var lb = document.getElementById("lightbox");
+      var lbImg = document.getElementById("lightbox-img");
+      document.querySelectorAll(".shot-stage img").forEach(function (img) {
+        img.addEventListener("click", function () {
+          lbImg.src = img.src;
+          lbImg.alt = img.alt;
+          lb.classList.add("open");
+        });
+      });
+
+      function closeLb() {
+        lb.classList.remove("open");
+        lbImg.src = "";
+      }
+
+      lb.addEventListener("click", closeLb);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && lb.classList.contains("open")) closeLb();
+      });
+    })();
+  </script>
+</body>
+</html>

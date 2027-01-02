@@ -1,3 +1,22 @@
+- name: BadOmen
+  slug: badomen
+  description: Lightweight native C++20 replacement for HP OMEN Gaming Hub (~6 MB
+    open, under 1 MB in tray) with custom fan curves, 8 live RGB animations, BIOS
+    power limits, GPU MUX, and zero custom kernel drivers.
+  language: C++
+  stars: 0
+  category: Reverse Engineering
+  featured: true
+  github: https://github.com/codefl0w/BadOmen
+  page: /badomen/
+  demo: ''
+  topics:
+  - hp-omen
+  - victus
+  - wmi
+  - reverse-engineering
+  - cpp
+  - windows
 - name: QuickADB
   slug: quickadb
   description: Python-based graphical interface for automating ADB & fastboot commands

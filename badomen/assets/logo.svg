@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">BadOmen logo: crimson geometric diamond</title>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#161b28"/>
+      <stop offset="100%" stop-color="#0b0e15"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#ff243c" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#e61020" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#e61020" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="crimson" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#ff384d"/>
+      <stop offset="50%" stop-color="#e61020"/>
+      <stop offset="100%" stop-color="#9e0817"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b7a" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#00dcff" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <rect x="4" y="4" width="248" height="248" rx="52" fill="none" stroke="#262e42" stroke-width="3"/>
+  <circle cx="128" cy="128" r="110" fill="url(#glow)"/>
+
+  <!-- Subtle precision corner ticks -->
+  <g stroke="#2f3a52" stroke-width="3" stroke-linecap="round">
+    <path d="M40 72 V48 H64"/>
+    <path d="M216 72 V48 H192"/>
+    <path d="M40 184 V208 H64"/>
+    <path d="M216 184 V208 H192"/>
+  </g>
+
+  <!-- Outer crimson diamond -->
+  <polygon points="128,36 220,128 128,220 36,128" fill="url(#crimson)" stroke="url(#edge)" stroke-width="3" stroke-linejoin="miter"/>
+
+  <!-- Inner dark cutout diamond -->
+  <polygon points="128,84 172,128 128,172 84,128" fill="#0d1018"/>
+
+  <!-- Precision inner core spark -->
+  <polygon points="128,111 145,128 128,145 111,128" fill="#ff384d"/>
+  <polygon points="128,119 137,128 128,137 119,128" fill="#ffffff" opacity="0.9"/>
+</svg>
