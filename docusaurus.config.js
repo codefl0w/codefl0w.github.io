@@ -53,6 +53,10 @@ const config = {
           title: "More",
           items: [
             {
+              label: "BadOmen",
+              href: "https://codefl0w.xyz/badomen/"
+            },
+            {
               label: "Archive",
               href: "https://codefl0w.xyz/archive"
             }
